@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "llm-worker": {
+      "command": "python3",
+      "args": ["/path/to/llm-worker-mcp/server.py"],
+      "env": {
+        "LLM_WORKER_SECRETS_FILE": "~/.config/llm-worker-mcp/secrets.env",
+        "DEEPSEEK_BASE_URL": "https://api.deepseek.com/v1",
+        "DEEPSEEK_FLASH_MODEL": "deepseek-flash",
+        "DEEPSEEK_PRO_MODEL": "deepseek-v4-pro",
+        "LOCAL_LLM_BASE_URL": "http://127.0.0.1:11434/v1",
+        "LOCAL_LLM_MODEL": "",
+        "LLM_WORKER_FALLBACK_BACKEND": "none",
+        "LLM_WORKER_CONNECT_TIMEOUT": "2.5",
+        "LLM_WORKER_TIMEOUT": "60"
+      }
+    }
+  }
+}

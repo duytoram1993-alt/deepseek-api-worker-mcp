@@ -1,0 +1,4 @@
+{
+  "name": "llm-worker-mcp",
+  "description": "Token-efficient pass-by-reference MCP server for delegating file-based tasks to DeepSeek API or local LLMs (Ollama, LM Studio, vLLM) inside Google Antigravity."
+}

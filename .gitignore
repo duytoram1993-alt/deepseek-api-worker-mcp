@@ -1,0 +1,22 @@
+# Secrets & credentials (never commit)
+secrets.env
+.env
+.env.*
+!.env.example
+!secrets.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+credentials.json
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
