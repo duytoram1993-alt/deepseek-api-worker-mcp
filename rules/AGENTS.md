@@ -2,17 +2,20 @@
 
 You have access to the `llm-worker` MCP server (`llm_list_backends`, `llm_delegate_files`, `llm_ask`) for delegating suitable subtasks to DeepSeek (`deepseek` → `deepseek-flash`, `deepseek_pro` → `deepseek-v4-pro`) or a local LLM (`local`, e.g., Ollama / LM Studio / vLLM).
 
-## When to Delegate
-- Use `llm_delegate_files` for self-contained, file-heavy tasks that do not need multi-step interactive debugging: generating unit tests, boilerplate code, documentation, translations, log/file summaries, or first-pass code reviews.
-- Use `backend: "deepseek"` (`deepseek-flash`, supports `thinking: true/false`, `reasoning_effort: "low"|"high"|"max"`) for fast, low-cost code/test generation.
-- Use `backend: "deepseek_pro"` (`deepseek-v4-pro`) for heavier static analysis, complex code generation, or second opinions.
-- Use `backend: "local"` when the user prefers offline/local processing or privacy-sensitive summarization.
-- Keep complex multi-file architecture changes, interactive debugging, and final verification on the main agent.
+## Pre-Flight Triage (Assess Before Delegating to Avoid Timeouts)
+Before calling `llm_delegate_files` or `llm_ask`, quickly classify the task size and complexity:
+- **Light** (boilerplate, translations, formatting, simple summaries, basic unit tests, small single-file edits):
+  - Delegate to `backend: "deepseek"` with `thinking: false` (or `backend: "local"` for offline/privacy-sensitive tasks).
+- **Medium** (focused code/test generation with non-trivial logic, reviewing 1–2 scoped files):
+  - Delegate to `backend: "deepseek"` with thinking enabled (leave `reasoning_effort` at DeepSeek's default for full quality).
+  - If an input file is large (> ~300 lines) or the prompt covers multiple independent parts, slice with line ranges (`"path/to/file.py:1-150"`) or split into smaller calls so each call completes well within the 60s timeout.
+- **Heavy** (multi-file refactors, architecture design, interactive debugging, very long reasoning tasks likely to exceed timeout):
+  - **Do NOT send as one monolithic MCP call.** Either break it into smaller, self-contained Light/Medium subtasks first, or handle it directly on the main agent.
+  - Only use `backend: "deepseek_pro"` (default `reasoning_effort`) for focused, scoped reviews or second opinions.
 
 ## Token-Saving Rules (CRITICAL)
 - **Always pass file paths (`input_files`) instead of copying file contents into prompts.** Use line ranges like `"path/to/file.py:1-150"` for large files.
 - **Keep `input_files` in the same order** across consecutive calls on the same files so DeepSeek's prefix KV cache hits automatically (files are placed before the task prompt).
-- **Pass `thinking: false` on DeepSeek** for straightforward tasks (boilerplate, translations, simple summaries, formatting, basic unit tests) to avoid spending unnecessary thinking tokens; leave thinking enabled (or use `deepseek_pro`) for reviews and complex logic.
 - **When generating or rewriting a file, pass `output_file` (with `extract_code_block: true` for source files)** so the MCP server writes directly to disk and returns only a compact summary.
 - **Never send secrets or credentials** (`.env`, keys, tokens) to external backends.
 - **Always verify** generated code or tests by running the project's test/build command after `llm_delegate_files` writes `output_file`.
