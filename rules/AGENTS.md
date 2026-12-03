@@ -2,8 +2,8 @@
 
 You have access to the `llm-worker` MCP server (`llm_list_backends`, `llm_delegate_files`, `llm_ask`) for delegating suitable subtasks to DeepSeek (`deepseek` → `deepseek-flash`, `deepseek_pro` → `deepseek-v4-pro`) or a local LLM (`local`, e.g., Ollama / LM Studio / vLLM).
 
-## Pre-Flight Triage (Assess Before Delegating to Avoid Timeouts)
-Before calling `llm_delegate_files` or `llm_ask`, quickly classify the task size and complexity:
+## Pre-Flight Triage (Model Decides Whether to Delegate)
+Delegation is **optional and at your discretion** — only delegate when it genuinely saves tokens or effort without hurting quality or risking timeouts. Before calling `llm_delegate_files` or `llm_ask`, quickly classify the task:
 - **Light** (boilerplate, translations, formatting, simple summaries, basic unit tests, small single-file edits):
   - Delegate to `backend: "deepseek"` with `thinking: false` (or `backend: "local"` for offline/privacy-sensitive tasks).
 - **Medium** (focused code/test generation with non-trivial logic, reviewing 1–2 scoped files):
